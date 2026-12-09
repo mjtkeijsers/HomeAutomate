@@ -160,10 +160,11 @@ HomeAutomate/
 
 3. **Configure environment:**
    ```bash
-   # Create .env file from the reference in README
-   # Or copy from a template if available
+   cp .env.example .env
    nano .env
    ```
+   Replace the example values you use with your own configuration. Never put real
+   credentials in `.env.example` or commit your `.env` file.
 
 4. **Set up InfluxDB:**
    - Create a bucket (default: `youless`)
@@ -215,6 +216,7 @@ HomeAutomate/
 | `INFLUX_BUCKET` | No | `youless` | InfluxDB bucket |
 | `YOULESS_URL` | No | `http://youless/e` | Primary Youless endpoint; use its fixed IP address to avoid local DNS issues |
 | `YOULESS_FALLBACK_URLS` | No | - | Comma-separated fallback Youless endpoint URLs, tried in order |
+| `SHELLY_IP` | No | `192.168.1.217` | Shelly EM Gen3 device IP address |
 | `OUTSIDE_LATITUDE` | No | - | Latitude for weather data |
 | `OUTSIDE_LONGITUDE` | No | - | Longitude for weather data |
 | `QINGPING_APP_KEY` | No | - | Qingping API key |
