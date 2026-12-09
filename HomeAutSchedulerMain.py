@@ -11,7 +11,6 @@ import schedule
 from HomeAutCommon import INFLUX_TOKEN, close_http_session, close_influx_client, logger, set_test_mode
 from HomeAutTaskInfluxGas import influx_gas_task
 from HomeAutTaskInfluxLowestPower import influx_lowest_power_task
-from HomeAutTaskOutsideWeather import outside_weather_task
 from HomeAutTaskQingpingSensor import qingping_sensor_task
 from HomeAutTaskShellyEM import shelly_em_task, shelly_reboot_task
 from HomeAutTaskSolarPower import solar_power_task
@@ -35,7 +34,6 @@ def setup_schedule():
     for minute in [2, 7, 12, 17, 22, 27, 32, 37, 42, 47, 52, 57]:
         schedule.every().hour.at(f":{minute:02d}").do(influx_gas_task).tag(f"influx_gas_{minute}")
 
-    schedule.every(15).minutes.do(outside_weather_task)
     schedule.every(5).minutes.do(solar_power_task)
     schedule.every().day.at("05:45").do(influx_lowest_power_task)
     schedule.every(12).minutes.do(qingping_sensor_task)

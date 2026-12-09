@@ -21,7 +21,6 @@ A comprehensive **home automation and energy monitoring system** built on Raspbe
 - **Tuya Power Plug** - Local active power monitoring
 - **Qingping Sensors** - CO₂, temperature, and humidity monitoring
 - **Vaillant Heating System** - Outdoor temperature, zone temperatures, and setpoints
-- **Open-Meteo Weather** - External temperature data for context
 
 ### Visualization
 - **Grafana Dashboard** - Pre-configured dashboard JSON included
@@ -42,7 +41,7 @@ A comprehensive **home automation and energy monitoring system** built on Raspbe
 |  |                      |                       ^              |                    |  |
 |  |                      |                       |              |                    |  |
 |  |                      +-- poll APIs            +-- writes     +-- queries         |  |
-|  |                          Youless, Shelly EM, Qingping, Vaillant, Open-Meteo      |  |
+|  |                          Youless, Shelly EM, Qingping, Vaillant                  |  |
 |  |                                                                                  |  |
 |  | InfluxDB query tasks: gas rate and lowest power                                  |  |
 |  +----------------------------------------------------------------------------------+  |
@@ -91,7 +90,6 @@ Instead of multiple cron jobs, **HomeAutSchedulerMain.py** uses a single Python 
 | Youless Gas | Every 5 min (:01, :06, ...) | Youless API | gasmeter (gas) |
 | Influx Gas Rate | Every 5 min (:02, :07, ...) | InfluxDB | gas_actuals (gas_m3_hr) |
 | Lowest Power | Daily at 05:45 | InfluxDB | sluip (low) |
-| Outside Weather | Every 15 min | Open-Meteo API | outside_temperature (measured) |
 | Qingping Sensors | Every 10 min | Qingping API | qingping (co2, temperature, humidity) |
 | Vaillant Heating | Every 10 min | MyPyllant API | vaillant_system, vaillant_zone_* |
 
@@ -105,7 +103,6 @@ Measurements:
   gas_actuals     - Gas rate: gas_m3_hr (m³/h)
   sluip           - Baseload: low (W)
   tuya_power_plug - Tuya plug: act_power_kw (kW)
-  outside_temperature - Weather: measured (°C)
   qingping        - Sensors: co2 (ppm), temperature (°C), humidity (%)
   vaillant_system  - Heating: outdoor_temperature (°C),
                      system_flow_temperature (°C), system_water_pressure (bar)
@@ -181,7 +178,6 @@ HomeAutomate/
    - Youless: Ensure device is on network (default: `http://youless/e`)
    - Qingping: Set `QINGPING_APP_KEY` and `QINGPING_APP_SECRET`
    - Vaillant: Set `MYVAILLANT_USERNAME`, `MYVAILLANT_PASSWORD`
-   - Weather: Set `OUTSIDE_LATITUDE` and `OUTSIDE_LONGITUDE`
 
 6. **Run the application:**
    ```bash
@@ -217,8 +213,6 @@ HomeAutomate/
 | `YOULESS_URL` | No | `http://youless/e` | Primary Youless endpoint; use its fixed IP address to avoid local DNS issues |
 | `YOULESS_FALLBACK_URLS` | No | - | Comma-separated fallback Youless endpoint URLs, tried in order |
 | `SHELLY_IP` | No | `192.168.1.217` | Shelly EM Gen3 device IP address |
-| `OUTSIDE_LATITUDE` | No | - | Latitude for weather data |
-| `OUTSIDE_LONGITUDE` | No | - | Longitude for weather data |
 | `QINGPING_APP_KEY` | No | - | Qingping API key |
 | `QINGPING_APP_SECRET` | No | - | Qingping API secret |
 | `MYVAILLANT_USERNAME` | No | - | Vaillant/MyPyllant username |
@@ -244,9 +238,6 @@ YOULESS_FALLBACK_URLS=http://192.168.1.51/e,http://youless/e
 ```text
 influxdb-client>=1.18.0
 requests>=2.28.0
-requests-cache>=1.0.0
-retry-requests>=2.0.0
-openmeteo-requests>=1.0.0
 schedule>=1.1.0
 python-dotenv>=1.0.0
 myPyllant>=0.9.18
@@ -386,12 +377,6 @@ def safe_request(method, url, max_retries=3, timeout=10, **kwargs):
 - **Calculation**: Minimum power consumption during evening (20:00-23:59) and night (00:01-05:00)
 - **Output**: `sluip` measurement with low field (baseload in watts)
 
-### Outside Weather Task
-- **Frequency**: Every 15 minutes
-- **API**: Open-Meteo (https://api.open-meteo.com/v1/forecast)
-- **Data**: Current temperature at configured latitude/longitude
-- **Output**: `outside_temperature` measurement with measured field
-
 ### Qingping Sensor Task
 - **Frequency**: Every 10 minutes
 - **API**: ClearGrass OAuth2 + Devices API
@@ -450,12 +435,10 @@ You can test individual task functions by importing them from their task modules
 # Import and run specific tasks
 from HomeAutTaskYoulessElectra import youless_electra_task
 from HomeAutTaskYoulessGas import youless_gas_task
-from HomeAutTaskOutsideWeather import outside_weather_task
 
 # Run manually
 youless_electra_task()
 youless_gas_task()
-outside_weather_task()
 ```
 
 Note: These tasks require proper environment configuration (InfluxDB, API access, etc.) to run successfully.
