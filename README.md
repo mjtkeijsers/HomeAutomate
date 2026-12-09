@@ -166,13 +166,16 @@ HomeAutomate/
 4. **Set up InfluxDB:**
    - Create a bucket (default: `youless`)
    - Create an API token with write access
-   - Configure in `.env` or `.bashrc`:
+   - Configure in `.env` or export variables in `.bashrc` for interactive runs:
      ```
      INFLUX_URL=http://localhost:8086
      INFLUX_TOKEN=your-api-token
      INFLUX_ORG=your-org
      INFLUX_BUCKET=youless
      ```
+   - The systemd service does not load `.bashrc`. Set variables in the
+     service's `EnvironmentFile` instead (this deployment uses
+     `/etc/homeautomate.env`) and restart `homeautomate.service` after changes.
 
 5. **Configure data sources:**
    - Youless: Ensure device is on network (default: `http://youless/e`)

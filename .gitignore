@@ -2,6 +2,8 @@
 .env.*
 .env-prd/
 !.env.example
-homeautomation.log
+*.log
+*.log.*
+**/logs/
 __pycache__/
 *.py[cod]

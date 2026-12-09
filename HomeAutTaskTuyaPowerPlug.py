@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Read power consumption from a Tuya local-network plug."""
 
+import time
+
 import tinytuya
 
 from HomeAutCommon import get_env, logger, safe_task, write_to_influx
@@ -36,6 +38,18 @@ def tuya_power_plug_task():
         version=TUYA_PP_PROTOCOL_VERSION,
     )
     update_response = device.updatedps([power_dp])
+    if (
+        isinstance(update_response, dict)
+        and isinstance(update_response.get("dps"), dict)
+        and update_response["dps"].get(TUYA_PP_POWER_DP) is None
+    ):
+        logger.warning(
+            "Tuya power plug power datapoint %r was missing; retrying once",
+            TUYA_PP_POWER_DP,
+        )
+        time.sleep(0.2)
+        update_response = device.updatedps([power_dp])
+
     logger.debug("Tuya power plug datapoint update response: %r", update_response)
     if isinstance(update_response, dict) and update_response.get("Error"):
         raise RuntimeError(

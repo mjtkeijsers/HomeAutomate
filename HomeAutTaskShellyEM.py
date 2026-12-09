@@ -5,7 +5,7 @@ import requests
 
 from HomeAutCommon import REQUEST_TIMEOUT_DEFAULT, get_env, logger, safe_request, safe_task, write_to_influx
 
-SHELLY_IP = get_env("SHELLY_IP", "192.168.1.217")
+SHELLY_IP = get_env("SHELLY_IP", "192.168.1.216")
 
 @safe_task
 def shelly_em_task():
