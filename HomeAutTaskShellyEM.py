@@ -39,3 +39,19 @@ def shelly_em_task():
             logger.error(f"Failed to write Shelly EM data: {err}")
     else:
         logger.warning("Shelly EM: Missing 'act_power' value in response")
+
+
+@safe_task
+def shelly_reboot_task():
+    """Reboot the Shelly EM device as periodic maintenance."""
+    logger.info("Running Shelly EM reboot task...")
+
+    url = f"http://{SHELLY_IP}/rpc/Shelly.Reboot"
+    safe_request(
+        "POST",
+        url,
+        max_retries=1,
+        timeout=REQUEST_TIMEOUT_DEFAULT,
+        json={"id": 1},
+    )
+    logger.info("Shelly EM reboot command sent")

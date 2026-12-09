@@ -85,6 +85,7 @@ Instead of multiple cron jobs, **HomeAutSchedulerMain.py** uses a single Python 
 |------|-----------|--------------|--------------|
 | Youless Electra | Every minute (:00) | Youless API | system (p1, p2, pwr) |
 | Shelly EM | Every minute (:00) | Shelly EM Gen3 | shelly (act_power_kw) |
+| Shelly EM reboot | Every 2 days at 04:00 | Shelly EM Gen3 RPC | Device reboot |
 | Tuya Power Plug | Every minute (:00) | Local Tuya device | tuya_power_plug (act_power_kw) |
 | Youless Gas | Every 5 min (:01, :06, ...) | Youless API | gasmeter (gas) |
 | Influx Gas Rate | Every 5 min (:02, :07, ...) | InfluxDB | gas_actuals (gas_m3_hr) |
@@ -192,7 +193,8 @@ HomeAutomate/
    python3 HomeAutSchedulerMain.py --test
    ```
    This mode still polls configured devices and APIs; InfluxDB-backed calculations
-   may read existing data, but the application will not write measurements.
+   may read existing data, but the application will not write measurements or
+   perform live-device actions such as rebooting the Shelly.
 
 7. **Set up Grafana:**
    - Add InfluxDB 2.x data source
@@ -349,6 +351,11 @@ def safe_request(method, url, max_retries=3, timeout=10, **kwargs):
 - **API**: `http://192.168.1.217/rpc/EM1.GetStatus?id=0` (configurable with `SHELLY_IP`)
 - **Data**: active power in watts, converted to kilowatts
 - **Output**: `shelly` measurement with act_power_kw field
+
+### Shelly EM Reboot Task
+- **Frequency**: Every 2 days at 04:00
+- **API**: Shelly RPC `Shelly.Reboot` (using the same `SHELLY_IP` setting)
+- **Test mode**: Skipped to avoid rebooting the device during a test run
 
 ### Tuya Power Plug Task
 - **Frequency**: Every minute at :00

@@ -13,6 +13,10 @@ def run_test_tasks():
     scheduled_tasks = []
     seen_tasks = set()
     for job in schedule.get_jobs():
+        if "live_device_action" in job.tags:
+            logger.info("Skipping live-device action in test mode")
+            continue
+
         task = job.job_func
         if isinstance(task, partial):
             task = task.func

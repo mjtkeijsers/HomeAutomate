@@ -13,7 +13,7 @@ from HomeAutTaskInfluxGas import influx_gas_task
 from HomeAutTaskInfluxLowestPower import influx_lowest_power_task
 from HomeAutTaskOutsideWeather import outside_weather_task
 from HomeAutTaskQingpingSensor import qingping_sensor_task
-from HomeAutTaskShellyEM import shelly_em_task
+from HomeAutTaskShellyEM import shelly_em_task, shelly_reboot_task
 from HomeAutTaskTuyaPowerPlug import tuya_power_plug_task
 from HomeAutTaskVaillantHeatPump import vaillant_heating_task
 from HomeAutTaskYoulessElectra import youless_electra_task
@@ -25,6 +25,7 @@ def setup_schedule():
     """Configure all scheduled tasks."""
     schedule.every().minute.at(":00").do(youless_electra_task)
     schedule.every().minute.at(":00").do(shelly_em_task)
+    schedule.every(2).days.at("04:00").do(shelly_reboot_task).tag("live_device_action")
     schedule.every().minute.at(":00").do(tuya_power_plug_task)
 
     for minute in [1, 6, 11, 16, 21, 26, 31, 36, 41, 46, 51, 56]:
