@@ -105,3 +105,9 @@ def write_to_influx(
             write_api.close()
         if own_client:
             client.close()
+
+
+def write_points(points, *, client, bucket, org):
+    """Write timestamped records without closing the shared client."""
+    with client.write_api(write_options=SYNCHRONOUS) as write_api:
+        write_api.write(bucket=bucket, org=org, record=points)

@@ -311,3 +311,16 @@ def safe_task(func):
 def set_test_mode(enabled):
     global TEST_MODE
     TEST_MODE = enabled
+
+
+def write_historical_points(points):
+    """Write timestamped points using the shared client, respecting test mode."""
+    if not points:
+        return
+    if TEST_MODE:
+        print(f"[TEST MODE] InfluxDB batch suppressed: {len(points)} points; "
+              f"first={points[0]!r}, last={points[-1]!r}", flush=True)
+        return
+    HomeAutInfluxWrite.write_points(
+        points, client=get_influx_client(), bucket=INFLUX_BUCKET, org=INFLUX_ORG
+    )

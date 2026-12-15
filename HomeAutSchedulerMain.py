@@ -9,6 +9,7 @@ import time
 import schedule
 
 from HomeAutCommon import INFLUX_TOKEN, close_http_session, close_influx_client, logger, set_test_mode
+from HomeAutTaskHistoricalWeather import historical_weather_task
 from HomeAutTaskInfluxGas import influx_gas_task
 from HomeAutTaskInfluxLowestPower import influx_lowest_power_task
 from HomeAutTaskQingpingSensor import qingping_sensor_task
@@ -35,6 +36,7 @@ def setup_schedule():
         schedule.every().hour.at(f":{minute:02d}").do(influx_gas_task).tag(f"influx_gas_{minute}")
 
     schedule.every(5).minutes.do(solar_power_task)
+    schedule.every().day.at("06:03").do(historical_weather_task)
     schedule.every().day.at("05:45").do(influx_lowest_power_task)
     schedule.every(12).minutes.do(qingping_sensor_task)
     schedule.every(12).minutes.do(vaillant_heating_task)
