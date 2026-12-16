@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Read power consumption from a Tuya local-network plug."""
 
-import time
-
 import tinytuya
 
 from HomeAutCommon import get_env, logger, safe_task, write_to_influx
@@ -37,34 +35,23 @@ def tuya_power_plug_task():
         TUYA_PP_DEVICE_LOCALKEY,
         version=TUYA_PP_PROTOCOL_VERSION,
     )
-    update_response = device.updatedps([power_dp])
-    if (
-        isinstance(update_response, dict)
-        and isinstance(update_response.get("dps"), dict)
-        and update_response["dps"].get(TUYA_PP_POWER_DP) is None
-    ):
-        logger.warning(
-            "Tuya power plug power datapoint %r was missing; retrying once",
-            TUYA_PP_POWER_DP,
-        )
-        time.sleep(0.2)
-        update_response = device.updatedps([power_dp])
+    status_response = device.status()
 
-    logger.debug("Tuya power plug datapoint update response: %r", update_response)
-    if isinstance(update_response, dict) and update_response.get("Error"):
+    logger.debug("Tuya power plug status response: %r", status_response)
+    if isinstance(status_response, dict) and status_response.get("Error"):
         raise RuntimeError(
-            f"Tuya power plug datapoint update failed: {update_response['Error']}"
+            f"Tuya power plug status request failed: {status_response['Error']}"
         )
 
-    if not isinstance(update_response, dict):
-        logger.error("Tuya power plug returned an invalid datapoint update response")
+    if not isinstance(status_response, dict):
+        logger.error("Tuya power plug returned an invalid status response")
         return
 
-    dps = update_response.get("dps")
+    dps = status_response.get("dps")
     if not isinstance(dps, dict):
         logger.error(
-            "Tuya power plug datapoint update response did not contain datapoints: %r",
-            update_response,
+            "Tuya power plug status response did not contain datapoints: %r",
+            status_response,
         )
         return
 
@@ -72,7 +59,7 @@ def tuya_power_plug_task():
     power_watts = dps.get(TUYA_PP_POWER_DP)
     if power_watts is None:
         logger.warning(
-            "Tuya power plug power datapoint %r was not present; available datapoints: %s",
+            "Tuya power plug power datapoint %r was not present in status; available datapoints: %s",
             TUYA_PP_POWER_DP,
             ", ".join(dps),
         )
