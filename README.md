@@ -24,7 +24,43 @@ A comprehensive **home automation and energy monitoring system** built on a Ubun
 
 ### Visualization
 - **Grafana Dashboard** - Pre-configured dashboard JSON included
+- **Weather-adjusted heating comparison** - Estimate gas-to-heat-pump running-cost savings using matched year-on-year heating degree days (HDD), calculated in Grafana with Flux
 - **InfluxDB 2.x** - Time-series data storage with Flux query support
+
+---
+
+## Weather-adjusted gas vs. heat pump comparison
+
+The [Grafana dashboard](GrafanaDashboard.json) includes a **Historic HDD** tab that compares the running cost of the new heat pump against gas space heating over the corresponding period one year earlier, taking differences in outdoor temperature into account. The separate **Historic Data** tab shows daily year-on-year gas and electricity costs alongside outdoor temperatures.
+
+### How it works
+
+- **Historical weather**: both comparison periods use hourly Open-Meteo ERA5-Land temperatures from `historical_weather.outdoor_temperature`, with the `source=open_meteo_era5_land` tag. The [historical weather task](#historical-weather-for-hdd-comparisons) keeps this input up to date; historical data for both periods must already be available.
+- **Heating degree days (HDD)**: calculate the daily mean outdoor temperature in the Europe/Amsterdam time zone, then use `HDD = max(0, HDDBase - mean outdoor temperature)`. Higher HDD totals indicate a greater weather-related heating demand.
+- **Matched dates**: compare the same calendar days one year apart. The HDD statistics match weather dates, and the savings calculations use the intersection of dates with weather and gas readings for both years and heat-pump electricity readings for this year. The dashboard exposes both **Compared Days** and **Matched Energy Days**. The Historic HDD panels use a rolling 30-day range shifted back five days to accommodate the historical weather data delay; summary queries truncate their ranges to local-day boundaries. Missing dates are excluded, but a day with only partial readings may still be included.
+- **Gas heating baseline**: daily gas cost is calculated from `gas_actuals.gas_m3_hr` using the configured gas tariff. Current gas usage is assumed to be domestic hot water only; subtracting it from previous-year gas usage estimates the former space-heating cost. The heat pump is assumed to provide all space heating without gas backup.
+- **Heat-pump electricity**: integrate the dedicated Shelly EM measurement `shelly.act_power_kw` over the day (kWh) and multiply by the configured electricity tariff. This excludes unrelated household electricity consumption.
+
+### Cost and savings indicators
+
+For the matched energy dates, let `G_last` and `G_this` be the total gas costs, `P_this` the heat-pump electricity cost, and `H_last` and `H_this` the total heating degree days.
+
+| Indicator | Calculation |
+|-----------|-------------|
+| Previous gas space-heating cost | `G_last - G_this` |
+| Gas cost per HDD | `(G_last - G_this) / H_last` |
+| Heat pump cost per HDD | `P_this / H_this` |
+| Actual heating savings | `G_last - G_this - P_this` |
+| Weather-adjusted savings | `(G_last - G_this) × (H_this / H_last) - P_this` |
+| Weather-adjusted cost reduction | `(1 - (P_this / H_this) / ((G_last - G_this) / H_last)) × 100%` |
+
+The normalized metrics require positive HDD totals; the percentage reduction also requires a positive estimated gas-heating cost. Positive savings indicate lower estimated running costs with the heat pump. The dashboard also plots daily HDD and heat-pump electricity cost and displays an estimate of daily hot-water gas cost. The normalization assumes that space-heating costs vary in proportion to HDD; differences in heating schedules, comfort settings, hot-water use, solar gains or incomplete meter data can still affect the comparison. It is an operating-cost comparison at the selected tariffs, not a measured COP or a total investment/payback calculation.
+
+### Dashboard-only implementation
+
+**The entire weather adjustment and heating-cost comparison is defined in `GrafanaDashboard.json`.** The Flux queries stored in the panels are executed by InfluxDB when Grafana requests data; the Python scheduler collects, prepares and stores the input measurements (including the historical weather and derived gas flow rate). No additional Python analytics task, calculated savings measurement or external spreadsheet is needed.
+
+After importing the dashboard, select the appropriate Flux data source, update the queries if your bucket is not named `youless`, and set the dashboard variables `GasPrice` (€/m³), `KwhPrice` (€/kWh) and `HDDBase` (°C, e.g. 19.5 for this setup). Set a numeric HDD base explicitly if it is blank after import. Changing these variables recalculates the comparison without changes to the collector.
 
 ---
 
