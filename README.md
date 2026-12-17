@@ -68,6 +68,8 @@ The result in our case is like below where it must be considered:
 
 -last year heating was focussed on mornings and evenings plus weekends. Off during office hours.
 
+-its now a hybrid setup, the CV is still in use for hot water and below -10 degrees celsius for heating support (which never happened so far).
+
 <img width="1493" height="694" alt="image" src="https://github.com/user-attachments/assets/46eefaa9-0c2d-41a9-ba54-2252a011ce2d" />
 
 ---
