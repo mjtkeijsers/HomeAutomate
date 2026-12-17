@@ -533,6 +533,3 @@ Contributions are welcome! Please:
 | 2024-12-01 | First version of Nest integration (legacy, now removed) |
 | 2024-11-28 | Recreated project after Raspberry Pi crash |
 
-## Historical weather for HDD comparisons
-
-The scheduler refreshes 14 days of hourly Open-Meteo ERA5-Land data daily at 06:03 (server local time), ending five days before the current UTC date. Configure `WEATHER_LATITUDE` and `WEATHER_LONGITUDE` using the exact coordinates from the initial import, in `.env` or `/etc/homeautomate.env` for systemd. Without both settings the task skips with a warning. Existing InfluxDB credentials are reused. The measurement is `historical_weather`, field `outdoor_temperature` (°C), tag `source=open_meteo_era5_land`, with UTC timestamps. Only complete UTC days are written; overlapping points overwrite matching records. Local-time Grafana day boundaries may still require completeness checks. Test mode fetches weather but suppresses writes. Outages exceeding the rolling window may require a manual backfill.
