@@ -5,17 +5,17 @@
     "name": "uhXObPWgk",
     "namespace": "default",
     "uid": "3e50e1e3-0357-4dd1-9829-291f50bf5c4e",
-    "resourceVersion": "1792688437558007",
-    "generation": 409,
+    "resourceVersion": "1797488297092983",
+    "generation": 522,
     "creationTimestamp": "2026-07-02T12:39:42Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "1"
     },
     "annotations": {
       "grafana.app/createdBy": "user:efqw2gy2bezuoa",
-      "grafana.app/saved-from-ui": "Grafana v13.2.4 (0e79aef9d9)",
-      "grafana.app/updatedBy": "user:efqw2gy2bezuoa",
-      "grafana.app/updatedTimestamp": "2026-10-22T17:00:37Z"
+      "grafana.app/saved-from-ui": "Grafana v13.3.1 (da3aa3ff57)",
+      "grafana.app/updatedBy": "user:cg269y5vzmx34f",
+      "grafana.app/updatedTimestamp": "2026-12-17T06:18:17Z"
     }
   },
   "spec": {
@@ -88,7 +88,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -202,7 +202,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -337,7 +337,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -422,7 +422,7 @@
                       {
                         "id": "color",
                         "value": {
-                          "fixedColor": "blue",
+                          "fixedColor": "super-light-blue",
                           "mode": "fixed"
                         }
                       }
@@ -474,7 +474,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "gauge",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "barShape": "flat",
@@ -566,7 +566,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "gauge",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "barShape": "flat",
@@ -624,373 +624,6 @@
                   }
                 },
                 "overrides": []
-              }
-            }
-          }
-        }
-      },
-      "panel-17": {
-        "kind": "Panel",
-        "spec": {
-          "id": 17,
-          "title": "Gas Comparison",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cg06t7r7zrqwwf"
-                      },
-                      "spec": {
-                        "alias": "Last year",
-                        "query": "\n\n\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")   // or Europe/Berlin, Europe/Paris, etc.\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gas_actuals\")\n  |> filter(fn: (r) => r._field == \"gas_m3_hr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 12.0) * ${GasPrice} }))\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"This year\"})",
-                        "rawQuery": true,
-                        "resultFormat": "time_series"
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cg06t7r7zrqwwf"
-                      },
-                      "spec": {
-                        "query": "\nimport \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")   // change to your timezone if needed\n\nfrom(bucket: \"youless\")\n  |> range(start: date.add(d: -1y, to: v.timeRangeStart), stop: date.add(d: -1y, to: v.timeRangeStop))\n  |> filter(fn: (r) => r._measurement == \"gas_actuals\")\n  |> filter(fn: (r) => r._field == \"gas_m3_hr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 12.0) * ${GasPrice} }))\n  |> timeShift(duration: 1y)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Last year\"})"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cg06t7r7zrqwwf"
-                      },
-                      "spec": {
-                        "query": ""
-                      }
-                    },
-                    "refId": "C",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "timeFrom": "14d"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "barchart",
-            "version": "13.2.4",
-            "spec": {
-              "options": {
-                "barRadius": 0,
-                "barWidth": 1,
-                "fullHighlight": false,
-                "groupWidth": 1,
-                "legend": {
-                  "calcs": [
-                    "sum"
-                  ],
-                  "displayMode": "list",
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "orientation": "auto",
-                "showValue": "always",
-                "stacking": "none",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                },
-                "xTickLabelRotation": 45,
-                "xTickLabelSpacing": 0
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "currencyEUR",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "fillOpacity": 80,
-                    "gradientMode": "opacity",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "lineWidth": 1,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  }
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "This year"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.hideFrom",
-                        "value": {
-                          "legend": false,
-                          "tooltip": false,
-                          "viz": false
-                        }
-                      },
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "blue",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "_time"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "time:MM/DD"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "_time"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "time:MM/DD"
-                      }
-                    ]
-                  }
-                ]
-              }
-            }
-          }
-        }
-      },
-      "panel-18": {
-        "kind": "Panel",
-        "spec": {
-          "id": 18,
-          "title": "Power Comparison",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cg06t7r7zrqwwf"
-                      },
-                      "spec": {
-                        "alias": "Last year",
-                        "query": "import \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")   // or Europe/Berlin, Europe/Paris, etc.\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\")\n  |> filter(fn: (r) => r._field == \"pwr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 60.0 / 1000.0) * ${KwhPrice} }))\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"This year\"})",
-                        "rawQuery": true,
-                        "resultFormat": "time_series"
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cg06t7r7zrqwwf"
-                      },
-                      "spec": {
-                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")   // change to your timezone if needed\n\nfrom(bucket: \"youless\")\n  |> range(start: date.add(d: -1y, to: v.timeRangeStart), stop: date.add(d: -1y, to: v.timeRangeStop))\n  |> filter(fn: (r) => r._measurement == \"system\")\n  |> filter(fn: (r) => r._field == \"pwr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 60.0 / 1000.0) * ${KwhPrice} }))\n  |> timeShift(duration: 1y)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Last year\"})"
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "timeFrom": "14d"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "barchart",
-            "version": "13.2.4",
-            "spec": {
-              "options": {
-                "barRadius": 0,
-                "barWidth": 1,
-                "fullHighlight": false,
-                "groupWidth": 1,
-                "legend": {
-                  "calcs": [
-                    "sum"
-                  ],
-                  "displayMode": "list",
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "orientation": "auto",
-                "showValue": "always",
-                "stacking": "none",
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "none"
-                },
-                "xTickLabelRotation": 45,
-                "xTickLabelSpacing": 0
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "currencyEUR",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      },
-                      {
-                        "value": 80,
-                        "color": "red"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "fillOpacity": 80,
-                    "gradientMode": "opacity",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "lineWidth": 1,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  }
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "_time"
-                    },
-                    "properties": [
-                      {
-                        "id": "unit",
-                        "value": "time:MM/DD"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "scope": "series",
-                      "options": "This year"
-                    },
-                    "properties": [
-                      {
-                        "id": "color",
-                        "value": {
-                          "fixedColor": "blue",
-                          "mode": "fixed"
-                        }
-                      }
-                    ]
-                  }
-                ]
               }
             }
           }
@@ -1065,14 +698,14 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "timeFrom": "14d"
+                "timeFrom": "30d"
               }
             }
           },
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -1173,7 +806,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "annotations": {
@@ -1327,14 +960,14 @@
               ],
               "transformations": [],
               "queryOptions": {
-                "timeFrom": "14d"
+                "timeFrom": "30d"
               }
             }
           },
           "vizConfig": {
             "kind": "VizConfig",
             "group": "stat",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "colorMode": "value",
@@ -1438,7 +1071,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "annotations": {
@@ -1623,7 +1256,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "annotations": {
@@ -1715,7 +1348,7 @@
                     "properties": [
                       {
                         "id": "custom.axisPlacement",
-                        "value": "right"
+                        "value": "auto"
                       }
                     ]
                   },
@@ -1837,7 +1470,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -1892,12 +1525,15 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "smooth",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
                     "lineWidth": 1,
                     "pointSize": 4,
                     "scaleDistribution": {
                       "type": "linear"
                     },
-                    "showPoints": "always",
+                    "showPoints": "auto",
                     "showValues": false,
                     "spanNulls": false,
                     "stacking": {
@@ -1919,7 +1555,7 @@
                     "properties": [
                       {
                         "id": "custom.axisPlacement",
-                        "value": "right"
+                        "value": "hidden"
                       }
                     ]
                   },
@@ -1933,6 +1569,55 @@
                       {
                         "id": "custom.showPoints",
                         "value": "never"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Waterpump(W)"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.axisPlacement",
+                        "value": "hidden"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Waterpump(W)"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Vaillant Outside Temp"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.axisPlacement",
+                        "value": "right"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-blue",
+                          "mode": "fixed"
+                        }
                       }
                     ]
                   }
@@ -2018,7 +1703,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "annotations": {
@@ -2166,7 +1851,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "barchart",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "barRadius": 0,
@@ -2344,7 +2029,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "barchart",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "barRadius": 0,
@@ -2420,173 +2105,6 @@
           }
         }
       },
-      "panel-32": {
-        "kind": "Panel",
-        "spec": {
-          "id": 32,
-          "title": "NEST History",
-          "description": "",
-          "links": [],
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cfqw37l59qsjka"
-                      },
-                      "spec": {
-                        "alias": "Temp Measured",
-                        "groupBy": [],
-                        "measurement": "system",
-                        "orderByTime": "ASC",
-                        "policy": "default",
-                        "query": "SELECT \"measured\" FROM \"temperature\" WHERE time >= now() - 356d - 14d AND time <= now() - 356d\n",
-                        "rawQuery": true,
-                        "resultFormat": "time_series",
-                        "select": [
-                          [
-                            {
-                              "params": [
-                                "pwr"
-                              ],
-                              "type": "field"
-                            }
-                          ]
-                        ],
-                        "tags": []
-                      }
-                    },
-                    "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "influxdb",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "cfqw37l59qsjka"
-                      },
-                      "spec": {
-                        "alias": "Temp Setpoint",
-                        "query": "SELECT \"setpoint\" FROM \"temperature\" WHERE time >= now() - 356d - 14d AND time <= now() - 356d",
-                        "rawQuery": true,
-                        "resultFormat": "time_series"
-                      }
-                    },
-                    "refId": "B",
-                    "hidden": false
-                  }
-                }
-              ],
-              "transformations": [],
-              "queryOptions": {
-                "timeFrom": "14d"
-              }
-            }
-          },
-          "vizConfig": {
-            "kind": "VizConfig",
-            "group": "timeseries",
-            "version": "13.2.0",
-            "spec": {
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "mean",
-                    "min",
-                    "max"
-                  ],
-                  "displayMode": "list",
-                  "enableFacetedFilter": false,
-                  "overflow": "ellipsis",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "single",
-                  "sort": "none"
-                }
-              },
-              "fieldConfig": {
-                "defaults": {
-                  "unit": "celsius",
-                  "decimals": 0,
-                  "thresholds": {
-                    "mode": "percentage",
-                    "steps": [
-                      {
-                        "value": 0,
-                        "color": "green"
-                      }
-                    ]
-                  },
-                  "color": {
-                    "mode": "palette-classic",
-                    "seriesBy": "max"
-                  },
-                  "custom": {
-                    "axisBorderShow": true,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisGridShow": true,
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "axisSoftMax": 6,
-                    "axisSoftMin": -6,
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.9,
-                    "drawStyle": "line",
-                    "fillOpacity": 0,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineStyle": {
-                      "fill": "solid"
-                    },
-                    "lineWidth": 1,
-                    "pointSize": 1,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "always",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  }
-                },
-                "overrides": []
-              }
-            }
-          }
-        }
-      },
       "panel-33": {
         "kind": "Panel",
         "spec": {
@@ -2627,7 +2145,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -2758,7 +2276,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -2876,7 +2394,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -2991,7 +2509,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "gauge",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "barShape": "flat",
@@ -3129,7 +2647,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "legend": {
@@ -3232,6 +2750,291 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Waterpump (kW)"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-purple",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-38": {
+        "kind": "Panel",
+        "spec": {
+          "id": 38,
+          "title": "Water Pump CV",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cfqw37l59qsjka"
+                      },
+                      "spec": {
+                        "alias": "Waterpump (W)",
+                        "query": "SELECT \"act_power_kw\"  * 1000 FROM \"tuya_power_plug\" WHERE $timeFilter",
+                        "rawQuery": true,
+                        "resultFormat": "time_series"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "min",
+                    "max"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Waterpump (W)"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-39": {
+        "kind": "Panel",
+        "spec": {
+          "id": 39,
+          "title": "Vaillant Outside Temp",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cfqw37l59qsjka"
+                      },
+                      "spec": {
+                        "alias": "Outside Temp",
+                        "query": "SELECT \"outdoor_temperature\" FROM \"vaillant_system\" WHERE $timeFilter",
+                        "rawQuery": true,
+                        "resultFormat": "time_series"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [
+                    "min",
+                    "max",
+                    "mean"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Outside Temp"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
                   }
                 ]
               }
@@ -3266,7 +3069,7 @@
                         "measurement": "system",
                         "orderByTime": "ASC",
                         "policy": "default",
-                        "query": "SELECT \"pwr\" FROM \"system\" WHERE $timeFilter",
+                        "query": "SELECT(\"pwr\") FROM \"system\" WHERE $timeFilter",
                         "rawQuery": true,
                         "resultFormat": "time_series",
                         "select": [
@@ -3298,7 +3101,7 @@
                       },
                       "spec": {
                         "alias": "Kw Vaillant",
-                        "query": "SELECT \"act_power_kw\" * 1000 FROM \"shelly\" WHERE $timeFilter ",
+                        "query": "SELECT(\"act_power_kw\" * 1000 ) FROM \"shelly\" WHERE $timeFilter ",
                         "rawQuery": true,
                         "resultFormat": "time_series"
                       }
@@ -3315,7 +3118,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "timeseries",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "annotations": {
@@ -3421,6 +3224,1988 @@
           }
         }
       },
+      "panel-40": {
+        "kind": "Panel",
+        "spec": {
+          "id": 40,
+          "title": "Power Comparison",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "alias": "Last year",
+                        "query": "import \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")   // or Europe/Berlin, Europe/Paris, etc.\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"system\")\n  |> filter(fn: (r) => r._field == \"pwr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 60.0 / 1000.0) * ${KwhPrice} }))\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"This year\"})\n  |> timeShift(duration: 12h, columns: [\"_time\"])",
+                        "rawQuery": true,
+                        "resultFormat": "time_series"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")   // change to your timezone if needed\n\nfrom(bucket: \"youless\")\n  |> range(start: date.add(d: -1y, to: v.timeRangeStart), stop: date.add(d: -1y, to: v.timeRangeStop))\n  |> filter(fn: (r) => r._measurement == \"system\")\n  |> filter(fn: (r) => r._field == \"pwr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 60.0 / 1000.0) * ${KwhPrice} }))\n  |> timeShift(duration: 1y)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Last year\"})\n  |> timeShift(duration: 12h, columns: [\"_time\"])"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"vaillant_system\")\n  |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> timeShift(duration: 12h, columns: [\"_time\"])\n  |> yield(name: \"Outdoor Temperature\")"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"historical_weather\")\n  |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n  |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> timeShift(duration: 12h, columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Outdoor Temp. Open-Meteo\"})"
+                      }
+                    },
+                    "refId": "D",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d"
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "bars",
+                    "fillOpacity": 50,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "_time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "time:MM/DD"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "This year"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "outdoor_temperature"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "line"
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-blue",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "displayName",
+                        "value": "Outdoor Temp."
+                      },
+                      {
+                        "id": "custom.axisPlacement",
+                        "value": "right"
+                      },
+                      {
+                        "id": "unit",
+                        "value": "celsius"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "This year"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "bars"
+                      },
+                      {
+                        "id": "custom.barAlignment",
+                        "value": -1
+                      },
+                      {
+                        "id": "custom.stacking",
+                        "value": {
+                          "group": "A",
+                          "mode": "none"
+                        }
+                      },
+                      {
+                        "id": "custom.barWidthFactor",
+                        "value": 0.5
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 40
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Last year"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.barAlignment",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.barWidthFactor",
+                        "value": 0.5
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Outdoor Temp. Open-Meteo"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "line"
+                      },
+                      {
+                        "id": "custom.axisPlacement",
+                        "value": "right"
+                      },
+                      {
+                        "id": "unit",
+                        "value": "celsius"
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-41": {
+        "kind": "Panel",
+        "spec": {
+          "id": 41,
+          "title": "Gas Comparison",
+          "description": "err",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "alias": "Last year",
+                        "query": "\n\n\nimport \"timezone\"\noption location = timezone.location(name: \"Europe/Amsterdam\")   // or Europe/Berlin, Europe/Paris, etc.\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"gas_actuals\")\n  |> filter(fn: (r) => r._field == \"gas_m3_hr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 12.0) * ${GasPrice} }))\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"This year\"})\n  |> timeShift(duration: 12h, columns: [\"_time\"])",
+                        "rawQuery": true,
+                        "resultFormat": "time_series"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "\nimport \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")   // change to your timezone if needed\n\nfrom(bucket: \"youless\")\n  |> range(start: date.add(d: -1y, to: v.timeRangeStart), stop: date.add(d: -1y, to: v.timeRangeStop))\n  |> filter(fn: (r) => r._measurement == \"gas_actuals\")\n  |> filter(fn: (r) => r._field == \"gas_m3_hr\")\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _value: (r._value / 12.0) * ${GasPrice} }))\n  |> timeShift(duration: 1y)\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Last year\"})\n  |> timeShift(duration: 12h, columns: [\"_time\"])"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nfrom(bucket: \"youless\")\n  |> range(\n      start: date.add(d: -1y, to: v.timeRangeStart),\n      stop: date.add(d: -1y, to: v.timeRangeStop)\n  )\n  |> filter(fn: (r) => r._measurement == \"historical_weather\")\n  |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n  |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({ r with _time: date.add(d: 1y, to: r._time) }))\n  |> timeShift(duration: 12h, columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Outdoor Temperature\"})"
+                      }
+                    },
+                    "refId": "C",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d"
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "This year"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "_time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "time:MM/DD"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "_time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "time:MM/DD"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "This year"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.barAlignment",
+                        "value": -1
+                      },
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "bars"
+                      },
+                      {
+                        "id": "custom.barWidthFactor",
+                        "value": 0.5
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 40
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Last year"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "bars"
+                      },
+                      {
+                        "id": "custom.barAlignment",
+                        "value": 1
+                      },
+                      {
+                        "id": "custom.barWidthFactor",
+                        "value": 0.5
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 40
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "Outdoor Temperature"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "super-light-blue",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.axisPlacement",
+                        "value": "right"
+                      },
+                      {
+                        "id": "unit",
+                        "value": "celsius"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-42": {
+        "kind": "Panel",
+        "spec": {
+          "id": 42,
+          "title": "Daily Heating Degree Days — Year-on-Year Comparison.",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"historical_weather\")\n  |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n  |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({\n      r with _value: if r._value < base\n        then base - r._value\n        else 0.0\n  }))\n  |> timeShift(duration: 12h, columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"This year\"})",
+                        "rawQuery": true,
+                        "resultFormat": "time_series"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\n\nfrom(bucket: \"youless\")\n  |> range(\n      start: date.add(d: -1y, to: v.timeRangeStart),\n      stop: date.add(d: -1y, to: v.timeRangeStop)\n  )\n  |> filter(fn: (r) => r._measurement == \"historical_weather\")\n  |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n  |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n  |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({\n      r with _value: if r._value < base\n        then base - r._value\n        else 0.0\n  }))\n  |> map(fn: (r) => ({\n      r with _time: date.add(d: 1y, to: r._time)\n  }))\n  |> timeShift(duration: 12h, columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Last year\"})"
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "interval": "1d"
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 0,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "scope": "series",
+                      "options": "This year"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "panel-43": {
+        "kind": "Panel",
+        "spec": {
+          "id": 43,
+          "title": "HDD This Year",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "\nimport \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\n\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> map(fn: (r) => ({\n            r with _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nthisYear = dailyHDD(start: start, stop: stop)\n\nlastYear = dailyHDD(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n\nmatched\n    |> sum(column: \"_value_current\")\n    |> rename(columns: {_value_current: \"_value\"})\n    |> keep(columns: [\"_value\"])\n    |> yield(name: \"HDD This Year\")\n"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-46": {
+        "kind": "Panel",
+        "spec": {
+          "id": 46,
+          "title": "HDD Last Year",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "\nimport \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\n\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> map(fn: (r) => ({\n            r with _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nthisYear = dailyHDD(start: start, stop: stop)\n\nlastYear = dailyHDD(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n\nmatched\n    |> sum(column: \"_value_previous\")\n    |> rename(columns: {_value_previous: \"_value\"})\n    |> keep(columns: [\"_value\"])\n    |> yield(name: \"HDD Last Year\")\n"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "yellow"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-47": {
+        "kind": "Panel",
+        "spec": {
+          "id": 47,
+          "title": "Heating Demand Delta",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "\nimport \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\n\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> map(fn: (r) => ({\n            r with _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nthisYear = dailyHDD(start: start, stop: stop)\n\nlastYear = dailyHDD(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n\nmatched\n    |> reduce(\n        identity: {current: 0.0, previous: 0.0},\n        fn: (r, accumulator) => ({\n            current: accumulator.current + r._value_current,\n            previous: accumulator.previous + r._value_previous\n        })\n    )\n    |> filter(fn: (r) => r.previous > 0.0)\n    |> map(fn: (r) => ({\n        _value: ((r.current / r.previous) - 1.0) * 100.0\n    }))\n    |> yield(name: \"Heating Demand Delta\")\n"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "blue"
+                      },
+                      {
+                        "value": 0,
+                        "color": "orange"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds",
+                    "fixedColor": "yellow"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-48": {
+        "kind": "Panel",
+        "spec": {
+          "id": 48,
+          "title": "Compared Days",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "\nimport \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\n\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> map(fn: (r) => ({\n            r with _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nthisYear = dailyHDD(start: start, stop: stop)\n\nlastYear = dailyHDD(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n\nmatched\n    |> count(column: \"_value_current\")\n    |> rename(columns: {_value_current: \"_value\"})\n    |> keep(columns: [\"_value\"])\n    |> yield(name: \"Compared Days\")\n"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "decimals": 1,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "super-light-blue"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-49": {
+        "kind": "Panel",
+        "spec": {
+          "id": 49,
+          "title": "Heat Pump — Daily Electricity Cost",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nfrom(bucket: \"youless\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"shelly\")\n  |> filter(fn: (r) => r._field == \"act_power_kw\")\n  |> aggregateWindow(every: 1h, fn: mean, createEmpty: false)\n  |> timeShift(duration: -1h, columns: [\"_time\"])\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n  |> map(fn: (r) => ({\n      r with _value: r._value * float(v: ${KwhPrice})\n  }))\n  |> timeShift(duration: 12h, columns: [\"_time\"])\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"Heat Pump Cost\"})"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d"
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "timeseries",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "legend": {
+                  "calcs": [],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue",
+                    "seriesBy": "last"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "bars",
+                    "fillOpacity": 70,
+                    "gradientMode": "hue",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineStyle": {
+                      "fill": "solid"
+                    },
+                    "lineWidth": 1,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-50": {
+        "kind": "Panel",
+        "spec": {
+          "id": 50,
+          "title": "Heat Pump Cost This Year",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nweatherDays = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nthisYear = weatherDays(start: start, stop: stop)\n\nlastYear = weatherDays(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n    |> keep(columns: [\"_time\"])\n\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) => r._measurement == \"shelly\")\n    |> filter(fn: (r) => r._field == \"act_power_kw\")\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        r with _value: r._value * float(v: ${KwhPrice})\n    }))\n    |> keep(columns: [\"_time\", \"_value\"])\n    |> group()\n\njoin(\n    tables: {days: matched, power: heatPump},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n    |> sum(column: \"_value\")\n    |> keep(columns: [\"_value\"])\n    |> yield(name: \"Heat Pump Cost This Year\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "blue"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-51": {
+        "kind": "Panel",
+        "spec": {
+          "id": 51,
+          "title": "Gas Heating Cost Last Year",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nweatherDays = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nthisYear = weatherDays(start: start, stop: stop)\n\nlastYear = weatherDays(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n    |> keep(columns: [\"_time\"])\n\ngasCost = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"gas_actuals\")\n        |> filter(fn: (r) => r._field == \"gas_m3_hr\")\n        |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n        |> map(fn: (r) => ({\n            r with _value: (r._value / 12.0) * float(v: ${GasPrice})\n        }))\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\ngasCurrent = gasCost(start: start, stop: stop)\n\ngasPrevious = gasCost(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\ngasComparison = join(\n    tables: {current: gasCurrent, previous: gasPrevious},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n\njoin(\n    tables: {days: matched, gas: gasComparison},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        _value: r._value_previous - r._value_current\n    }))\n    |> sum(column: \"_value\")\n    |> yield(name: \"Gas Heating Cost Last Year\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "yellow"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-52": {
+        "kind": "Panel",
+        "spec": {
+          "id": 52,
+          "title": "Hot Water Cost per Day",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nweatherDays = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"historical_weather\")\n        |> filter(fn: (r) => r._field == \"outdoor_temperature\")\n        |> filter(fn: (r) => r.source == \"open_meteo_era5_land\")\n        |> aggregateWindow(every: 1d, fn: mean, createEmpty: false, timeSrc: \"_start\")\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\nthisYear = weatherDays(start: start, stop: stop)\n\nlastYear = weatherDays(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\nmatched = join(\n    tables: {current: thisYear, previous: lastYear},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n    |> keep(columns: [\"_time\"])\n\ngasCost = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) => r._measurement == \"gas_actuals\")\n        |> filter(fn: (r) => r._field == \"gas_m3_hr\")\n        |> aggregateWindow(every: 1d, fn: sum, createEmpty: false, timeSrc: \"_start\")\n        |> map(fn: (r) => ({\n            r with _value: (r._value / 12.0) * float(v: ${GasPrice})\n        }))\n        |> keep(columns: [\"_time\", \"_value\"])\n        |> group()\n\ngasCurrent = gasCost(start: start, stop: stop)\n\ngasPrevious = gasCost(\n    start: date.add(d: -1y, to: start),\n    stop: date.add(d: -1y, to: stop)\n)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n\ngasComparison = join(\n    tables: {current: gasCurrent, previous: gasPrevious},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n\njoin(\n    tables: {days: matched, gas: gasComparison},\n    on: [\"_time\"],\n    method: \"inner\"\n)\n    |> mean(column: \"_value_current\")\n    |> rename(columns: {_value_current: \"_value\"})\n    |> keep(columns: [\"_value\"])\n    |> yield(name: \"Hot Water Cost per Day\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "green"
+                      },
+                      {
+                        "value": 80,
+                        "color": "red"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "yellow"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-53": {
+        "kind": "Panel",
+        "spec": {
+          "id": 53,
+          "title": "Weather Adjusted Savings",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\ngasPrice = float(v: ${GasPrice})\npowerPrice = float(v: ${KwhPrice})\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nprevStart = date.add(d: -1y, to: start)\nprevStop = date.add(d: -1y, to: stop)\n\n// Daily heating degree days\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"historical_weather\" and\n            r._field == \"outdoor_temperature\" and\n            r.source == \"open_meteo_era5_land\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: mean,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> group()\n\n// Daily gas costs\ndailyGas = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"gas_actuals\" and\n            r._field == \"gas_m3_hr\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: sum,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: (r._value / 12.0) * gasPrice\n        }))\n        |> group()\n\n// HDD this year\nhddCurrent = dailyHDD(start: start, stop: stop)\n    |> rename(columns: {_value: \"hddCurrent\"})\n\n// HDD last year\nhddPrevious = dailyHDD(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"hddPrevious\"})\n\n// Gas this year (hot water)\ngasCurrent = dailyGas(start: start, stop: stop)\n    |> rename(columns: {_value: \"gasCurrent\"})\n\n// Gas last year\ngasPrevious = dailyGas(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"gasPrevious\"})\n\n// Heat pump electricity cost\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) =>\n        r._measurement == \"shelly\" and\n        r._field == \"act_power_kw\"\n    )\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        heatPumpCost: r._value * powerPrice\n    }))\n    |> group()\n\n// Match all dates\nweather = join(\n    tables: {a: hddCurrent, b: hddPrevious},\n    on: [\"_time\"]\n)\n\ngas = join(\n    tables: {a: gasCurrent, b: gasPrevious},\n    on: [\"_time\"]\n)\n\nweatherGas = join(\n    tables: {a: weather, b: gas},\n    on: [\"_time\"]\n)\n\nmatched = join(\n    tables: {a: weatherGas, b: heatPump},\n    on: [\"_time\"]\n)\n\n// Calculate totals\ntotals = matched\n    |> reduce(\n        identity: {\n            days: 0,\n            hddThis: 0.0,\n            hddLast: 0.0,\n            gasThis: 0.0,\n            gasLast: 0.0,\n            hpCost: 0.0\n        },\n        fn: (r, accumulator) => ({\n            days: accumulator.days + 1,\n            hddThis: accumulator.hddThis + r.hddCurrent,\n            hddLast: accumulator.hddLast + r.hddPrevious,\n            gasThis: accumulator.gasThis + r.gasCurrent,\n            gasLast: accumulator.gasLast + r.gasPrevious,\n            hpCost: accumulator.hpCost + r.heatPumpCost\n        })\n    )\n    |> filter(fn: (r) =>\n        r.hddLast > 0.0 and\n        r.hddThis > 0.0\n    )\n\n// Weather-adjusted savings\ntotals\n    |> map(fn: (r) => ({\n        _value:\n            (r.gasLast - r.gasThis) *\n            (r.hddThis / r.hddLast) -\n            r.hpCost\n    }))\n    |> yield(name: \"Weather Adjusted Savings\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-54": {
+        "kind": "Panel",
+        "spec": {
+          "id": 54,
+          "title": "Actual Heating Savings",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\ngasPrice = float(v: ${GasPrice})\npowerPrice = float(v: ${KwhPrice})\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nprevStart = date.add(d: -1y, to: start)\nprevStop = date.add(d: -1y, to: stop)\n\n// Daily heating degree days\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"historical_weather\" and\n            r._field == \"outdoor_temperature\" and\n            r.source == \"open_meteo_era5_land\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: mean,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> group()\n\n// Daily gas costs\ndailyGas = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"gas_actuals\" and\n            r._field == \"gas_m3_hr\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: sum,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: (r._value / 12.0) * gasPrice\n        }))\n        |> group()\n\n// HDD this year\nhddCurrent = dailyHDD(start: start, stop: stop)\n    |> rename(columns: {_value: \"hddCurrent\"})\n\n// HDD last year\nhddPrevious = dailyHDD(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"hddPrevious\"})\n\n// Gas this year (hot water)\ngasCurrent = dailyGas(start: start, stop: stop)\n    |> rename(columns: {_value: \"gasCurrent\"})\n\n// Gas last year\ngasPrevious = dailyGas(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"gasPrevious\"})\n\n// Heat pump electricity cost\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) =>\n        r._measurement == \"shelly\" and\n        r._field == \"act_power_kw\"\n    )\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        heatPumpCost: r._value * powerPrice\n    }))\n    |> group()\n\n// Match all dates\nweather = join(\n    tables: {a: hddCurrent, b: hddPrevious},\n    on: [\"_time\"]\n)\n\ngas = join(\n    tables: {a: gasCurrent, b: gasPrevious},\n    on: [\"_time\"]\n)\n\nweatherGas = join(\n    tables: {a: weather, b: gas},\n    on: [\"_time\"]\n)\n\nmatched = join(\n    tables: {a: weatherGas, b: heatPump},\n    on: [\"_time\"]\n)\n\n// Calculate totals\ntotals = matched\n    |> reduce(\n        identity: {\n            days: 0,\n            hddThis: 0.0,\n            hddLast: 0.0,\n            gasThis: 0.0,\n            gasLast: 0.0,\n            hpCost: 0.0\n        },\n        fn: (r, accumulator) => ({\n            days: accumulator.days + 1,\n            hddThis: accumulator.hddThis + r.hddCurrent,\n            hddLast: accumulator.hddLast + r.hddPrevious,\n            gasThis: accumulator.gasThis + r.gasCurrent,\n            gasLast: accumulator.gasLast + r.gasPrevious,\n            hpCost: accumulator.hpCost + r.heatPumpCost\n        })\n    )\n    |> filter(fn: (r) =>\n        r.hddLast > 0.0 and\n        r.hddThis > 0.0\n    )\n\ntotals\n    |> map(fn: (r) => ({\n        _value: r.gasLast - r.gasThis - r.hpCost\n    }))\n    |> yield(name: \"Actual Heating Savings\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "decimals": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-55": {
+        "kind": "Panel",
+        "spec": {
+          "id": 55,
+          "title": "Gas Cost per HDD",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\ngasPrice = float(v: ${GasPrice})\npowerPrice = float(v: ${KwhPrice})\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nprevStart = date.add(d: -1y, to: start)\nprevStop = date.add(d: -1y, to: stop)\n\n// Daily heating degree days\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"historical_weather\" and\n            r._field == \"outdoor_temperature\" and\n            r.source == \"open_meteo_era5_land\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: mean,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> group()\n\n// Daily gas costs\ndailyGas = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"gas_actuals\" and\n            r._field == \"gas_m3_hr\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: sum,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: (r._value / 12.0) * gasPrice\n        }))\n        |> group()\n\n// HDD this year\nhddCurrent = dailyHDD(start: start, stop: stop)\n    |> rename(columns: {_value: \"hddCurrent\"})\n\n// HDD last year\nhddPrevious = dailyHDD(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"hddPrevious\"})\n\n// Gas this year (hot water)\ngasCurrent = dailyGas(start: start, stop: stop)\n    |> rename(columns: {_value: \"gasCurrent\"})\n\n// Gas last year\ngasPrevious = dailyGas(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"gasPrevious\"})\n\n// Heat pump electricity cost\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) =>\n        r._measurement == \"shelly\" and\n        r._field == \"act_power_kw\"\n    )\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        heatPumpCost: r._value * powerPrice\n    }))\n    |> group()\n\n// Match all dates\nweather = join(\n    tables: {a: hddCurrent, b: hddPrevious},\n    on: [\"_time\"]\n)\n\ngas = join(\n    tables: {a: gasCurrent, b: gasPrevious},\n    on: [\"_time\"]\n)\n\nweatherGas = join(\n    tables: {a: weather, b: gas},\n    on: [\"_time\"]\n)\n\nmatched = join(\n    tables: {a: weatherGas, b: heatPump},\n    on: [\"_time\"]\n)\n\n// Calculate totals\ntotals = matched\n    |> reduce(\n        identity: {\n            days: 0,\n            hddThis: 0.0,\n            hddLast: 0.0,\n            gasThis: 0.0,\n            gasLast: 0.0,\n            hpCost: 0.0\n        },\n        fn: (r, accumulator) => ({\n            days: accumulator.days + 1,\n            hddThis: accumulator.hddThis + r.hddCurrent,\n            hddLast: accumulator.hddLast + r.hddPrevious,\n            gasThis: accumulator.gasThis + r.gasCurrent,\n            gasLast: accumulator.gasLast + r.gasPrevious,\n            hpCost: accumulator.hpCost + r.heatPumpCost\n        })\n    )\n    |> filter(fn: (r) =>\n        r.hddLast > 0.0 and\n        r.hddThis > 0.0\n    )\n\ntotals\n    |> map(fn: (r) => ({\n        _value: (r.gasLast - r.gasThis) / r.hddLast\n    }))\n    |> yield(name: \"Gas Cost per HDD\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "decimals": 2,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-56": {
+        "kind": "Panel",
+        "spec": {
+          "id": 56,
+          "title": "Heat Pump Cost per HDD",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\ngasPrice = float(v: ${GasPrice})\npowerPrice = float(v: ${KwhPrice})\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nprevStart = date.add(d: -1y, to: start)\nprevStop = date.add(d: -1y, to: stop)\n\n// Daily heating degree days\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"historical_weather\" and\n            r._field == \"outdoor_temperature\" and\n            r.source == \"open_meteo_era5_land\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: mean,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> group()\n\n// Daily gas costs\ndailyGas = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"gas_actuals\" and\n            r._field == \"gas_m3_hr\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: sum,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: (r._value / 12.0) * gasPrice\n        }))\n        |> group()\n\n// HDD this year\nhddCurrent = dailyHDD(start: start, stop: stop)\n    |> rename(columns: {_value: \"hddCurrent\"})\n\n// HDD last year\nhddPrevious = dailyHDD(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"hddPrevious\"})\n\n// Gas this year (hot water)\ngasCurrent = dailyGas(start: start, stop: stop)\n    |> rename(columns: {_value: \"gasCurrent\"})\n\n// Gas last year\ngasPrevious = dailyGas(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"gasPrevious\"})\n\n// Heat pump electricity cost\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) =>\n        r._measurement == \"shelly\" and\n        r._field == \"act_power_kw\"\n    )\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        heatPumpCost: r._value * powerPrice\n    }))\n    |> group()\n\n// Match all dates\nweather = join(\n    tables: {a: hddCurrent, b: hddPrevious},\n    on: [\"_time\"]\n)\n\ngas = join(\n    tables: {a: gasCurrent, b: gasPrevious},\n    on: [\"_time\"]\n)\n\nweatherGas = join(\n    tables: {a: weather, b: gas},\n    on: [\"_time\"]\n)\n\nmatched = join(\n    tables: {a: weatherGas, b: heatPump},\n    on: [\"_time\"]\n)\n\n// Calculate totals\ntotals = matched\n    |> reduce(\n        identity: {\n            days: 0,\n            hddThis: 0.0,\n            hddLast: 0.0,\n            gasThis: 0.0,\n            gasLast: 0.0,\n            hpCost: 0.0\n        },\n        fn: (r, accumulator) => ({\n            days: accumulator.days + 1,\n            hddThis: accumulator.hddThis + r.hddCurrent,\n            hddLast: accumulator.hddLast + r.hddPrevious,\n            gasThis: accumulator.gasThis + r.gasCurrent,\n            gasLast: accumulator.gasLast + r.gasPrevious,\n            hpCost: accumulator.hpCost + r.heatPumpCost\n        })\n    )\n    |> filter(fn: (r) =>\n        r.hddLast > 0.0 and\n        r.hddThis > 0.0\n    )\n\ntotals\n    |> map(fn: (r) => ({\n        _value: r.hpCost / r.hddThis\n    }))\n    |> yield(name: \"Heat Pump Cost per HDD\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "currencyEUR",
+                  "decimals": 2,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-57": {
+        "kind": "Panel",
+        "spec": {
+          "id": 57,
+          "title": "Weather Adjusted Cost Reduction (%)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\ngasPrice = float(v: ${GasPrice})\npowerPrice = float(v: ${KwhPrice})\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nprevStart = date.add(d: -1y, to: start)\nprevStop = date.add(d: -1y, to: stop)\n\n// Daily heating degree days\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"historical_weather\" and\n            r._field == \"outdoor_temperature\" and\n            r.source == \"open_meteo_era5_land\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: mean,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> group()\n\n// Daily gas costs\ndailyGas = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"gas_actuals\" and\n            r._field == \"gas_m3_hr\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: sum,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: (r._value / 12.0) * gasPrice\n        }))\n        |> group()\n\n// HDD this year\nhddCurrent = dailyHDD(start: start, stop: stop)\n    |> rename(columns: {_value: \"hddCurrent\"})\n\n// HDD last year\nhddPrevious = dailyHDD(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"hddPrevious\"})\n\n// Gas this year (hot water)\ngasCurrent = dailyGas(start: start, stop: stop)\n    |> rename(columns: {_value: \"gasCurrent\"})\n\n// Gas last year\ngasPrevious = dailyGas(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"gasPrevious\"})\n\n// Heat pump electricity cost\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) =>\n        r._measurement == \"shelly\" and\n        r._field == \"act_power_kw\"\n    )\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        heatPumpCost: r._value * powerPrice\n    }))\n    |> group()\n\n// Match all dates\nweather = join(\n    tables: {a: hddCurrent, b: hddPrevious},\n    on: [\"_time\"]\n)\n\ngas = join(\n    tables: {a: gasCurrent, b: gasPrevious},\n    on: [\"_time\"]\n)\n\nweatherGas = join(\n    tables: {a: weather, b: gas},\n    on: [\"_time\"]\n)\n\nmatched = join(\n    tables: {a: weatherGas, b: heatPump},\n    on: [\"_time\"]\n)\n\n// Calculate totals\ntotals = matched\n    |> reduce(\n        identity: {\n            days: 0,\n            hddThis: 0.0,\n            hddLast: 0.0,\n            gasThis: 0.0,\n            gasLast: 0.0,\n            hpCost: 0.0\n        },\n        fn: (r, accumulator) => ({\n            days: accumulator.days + 1,\n            hddThis: accumulator.hddThis + r.hddCurrent,\n            hddLast: accumulator.hddLast + r.hddPrevious,\n            gasThis: accumulator.gasThis + r.gasCurrent,\n            gasLast: accumulator.gasLast + r.gasPrevious,\n            hpCost: accumulator.hpCost + r.heatPumpCost\n        })\n    )\n    |> filter(fn: (r) =>\n        r.hddLast > 0.0 and\n        r.hddThis > 0.0\n    )\n\ntotals\n    |> filter(fn: (r) => r.gasLast > r.gasThis)\n    |> map(fn: (r) => ({\n        _value: (1.0 -\n            (r.hpCost / r.hddThis) /\n            ((r.gasLast - r.gasThis) / r.hddLast)\n        ) * 100.0\n    }))\n    |> yield(name: \"Heating Cost Reduction\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "percent",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "thresholds"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "panel-58": {
+        "kind": "Panel",
+        "spec": {
+          "id": 58,
+          "title": "Matched Energy Days",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "influxdb",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "cg06t7r7zrqwwf"
+                      },
+                      "spec": {
+                        "query": "import \"timezone\"\nimport \"date\"\n\noption location = timezone.location(name: \"Europe/Amsterdam\")\n\nbase = float(v: ${HDDBase})\ngasPrice = float(v: ${GasPrice})\npowerPrice = float(v: ${KwhPrice})\n\nstart = date.truncate(t: v.timeRangeStart, unit: 1d)\nstop = date.truncate(t: v.timeRangeStop, unit: 1d)\n\nprevStart = date.add(d: -1y, to: start)\nprevStop = date.add(d: -1y, to: stop)\n\n// Daily heating degree days\ndailyHDD = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"historical_weather\" and\n            r._field == \"outdoor_temperature\" and\n            r.source == \"open_meteo_era5_land\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: mean,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: if r._value < base\n                then base - r._value\n                else 0.0\n        }))\n        |> group()\n\n// Daily gas costs\ndailyGas = (start, stop) =>\n    from(bucket: \"youless\")\n        |> range(start: start, stop: stop)\n        |> filter(fn: (r) =>\n            r._measurement == \"gas_actuals\" and\n            r._field == \"gas_m3_hr\"\n        )\n        |> aggregateWindow(\n            every: 1d,\n            fn: sum,\n            createEmpty: false,\n            timeSrc: \"_start\"\n        )\n        |> map(fn: (r) => ({\n            _time: r._time,\n            _value: (r._value / 12.0) * gasPrice\n        }))\n        |> group()\n\n// HDD this year\nhddCurrent = dailyHDD(start: start, stop: stop)\n    |> rename(columns: {_value: \"hddCurrent\"})\n\n// HDD last year\nhddPrevious = dailyHDD(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"hddPrevious\"})\n\n// Gas this year (hot water)\ngasCurrent = dailyGas(start: start, stop: stop)\n    |> rename(columns: {_value: \"gasCurrent\"})\n\n// Gas last year\ngasPrevious = dailyGas(start: prevStart, stop: prevStop)\n    |> map(fn: (r) => ({\n        r with _time: date.add(d: 1y, to: r._time)\n    }))\n    |> rename(columns: {_value: \"gasPrevious\"})\n\n// Heat pump electricity cost\nheatPump = from(bucket: \"youless\")\n    |> range(start: start, stop: stop)\n    |> filter(fn: (r) =>\n        r._measurement == \"shelly\" and\n        r._field == \"act_power_kw\"\n    )\n    |> window(every: 1d)\n    |> integral(unit: 1h)\n    |> duplicate(column: \"_start\", as: \"_time\")\n    |> window(every: inf)\n    |> map(fn: (r) => ({\n        _time: r._time,\n        heatPumpCost: r._value * powerPrice\n    }))\n    |> group()\n\n// Match all dates\nweather = join(\n    tables: {a: hddCurrent, b: hddPrevious},\n    on: [\"_time\"]\n)\n\ngas = join(\n    tables: {a: gasCurrent, b: gasPrevious},\n    on: [\"_time\"]\n)\n\nweatherGas = join(\n    tables: {a: weather, b: gas},\n    on: [\"_time\"]\n)\n\nmatched = join(\n    tables: {a: weatherGas, b: heatPump},\n    on: [\"_time\"]\n)\n\n// Calculate totals\ntotals = matched\n    |> reduce(\n        identity: {\n            days: 0,\n            hddThis: 0.0,\n            hddLast: 0.0,\n            gasThis: 0.0,\n            gasLast: 0.0,\n            hpCost: 0.0\n        },\n        fn: (r, accumulator) => ({\n            days: accumulator.days + 1,\n            hddThis: accumulator.hddThis + r.hddCurrent,\n            hddLast: accumulator.hddLast + r.hddPrevious,\n            gasThis: accumulator.gasThis + r.gasCurrent,\n            gasLast: accumulator.gasLast + r.gasPrevious,\n            hpCost: accumulator.hpCost + r.heatPumpCost\n        })\n    )\n    |> filter(fn: (r) =>\n        r.hddLast > 0.0 and\n        r.hddThis > 0.0\n    )\n\ntotals\n    |> map(fn: (r) => ({\n        _value: r.days\n    }))\n    |> yield(name: \"Matched Energy Days\")"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {
+                "timeFrom": "now-30d/d",
+                "timeShift": "5d",
+                "hideTimeOverride": true
+              }
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "stat",
+            "version": "13.3.1",
+            "spec": {
+              "options": {
+                "colorMode": "value",
+                "graphMode": "area",
+                "justifyMode": "auto",
+                "orientation": "auto",
+                "percentChangeColorMode": "standard",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "showPercentChange": false,
+                "textMode": "auto",
+                "wideLayout": true
+              },
+              "fieldConfig": {
+                "defaults": {
+                  "unit": "none",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "value": 0,
+                        "color": "red"
+                      },
+                      {
+                        "value": 0,
+                        "color": "green"
+                      }
+                    ]
+                  },
+                  "color": {
+                    "mode": "fixed",
+                    "fixedColor": "super-light-blue"
+                  }
+                },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "panel-8": {
         "kind": "Panel",
         "spec": {
@@ -3478,7 +5263,7 @@
           "vizConfig": {
             "kind": "VizConfig",
             "group": "barchart",
-            "version": "13.2.4",
+            "version": "13.3.1",
             "spec": {
               "options": {
                 "barRadius": 0,
@@ -3725,6 +5510,19 @@
                         "x": 0,
                         "y": 18,
                         "width": 24,
+                        "height": 7,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-39"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 25,
+                        "width": 24,
                         "height": 16,
                         "element": {
                           "kind": "ElementReference",
@@ -3736,7 +5534,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 34,
+                        "y": 41,
                         "width": 24,
                         "height": 11,
                         "element": {
@@ -3749,7 +5547,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 45,
+                        "y": 52,
                         "width": 24,
                         "height": 8,
                         "element": {
@@ -3762,7 +5560,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 53,
+                        "y": 60,
                         "width": 21,
                         "height": 8,
                         "element": {
@@ -3775,7 +5573,7 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 21,
-                        "y": 53,
+                        "y": 60,
                         "width": 3,
                         "height": 8,
                         "element": {
@@ -3788,12 +5586,25 @@
                       "kind": "GridLayoutItem",
                       "spec": {
                         "x": 0,
-                        "y": 61,
+                        "y": 68,
                         "width": 24,
                         "height": 7,
                         "element": {
                           "kind": "ElementReference",
                           "name": "panel-35"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 75,
+                        "width": 24,
+                        "height": 8,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-38"
                         }
                       }
                     }
@@ -3871,7 +5682,7 @@
                         "height": 9,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-17"
+                          "name": "panel-41"
                         }
                       }
                     },
@@ -3897,7 +5708,7 @@
                         "height": 9,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-18"
+                          "name": "panel-40"
                         }
                       }
                     },
@@ -3922,20 +5733,203 @@
           {
             "kind": "TabsLayoutTab",
             "spec": {
-              "title": "Historic NEST",
+              "title": "Historic HDD",
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "maxColumnCount": 3,
-                  "columnWidthMode": "standard",
-                  "rowHeightMode": "standard",
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 5,
+                        "height": 5,
                         "element": {
                           "kind": "ElementReference",
-                          "name": "panel-32"
+                          "name": "panel-43"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 5,
+                        "y": 0,
+                        "width": 5,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-50"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 10,
+                        "y": 0,
+                        "width": 5,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-47"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 15,
+                        "y": 0,
+                        "width": 4,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-48"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 19,
+                        "y": 0,
+                        "width": 5,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-52"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 5,
+                        "width": 5,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-46"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 5,
+                        "y": 5,
+                        "width": 5,
+                        "height": 5,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-51"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 10,
+                        "width": 4,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-53"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 4,
+                        "y": 10,
+                        "width": 3,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-54"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 7,
+                        "y": 10,
+                        "width": 5,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-57"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 10,
+                        "width": 4,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-56"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 16,
+                        "y": 10,
+                        "width": 3,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-55"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 19,
+                        "y": 10,
+                        "width": 5,
+                        "height": 4,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-58"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 14,
+                        "width": 24,
+                        "height": 9,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-42"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 23,
+                        "width": 24,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "panel-49"
                         }
                       }
                     }
@@ -3996,7 +5990,7 @@
       "hideTimepicker": false,
       "fiscalYearStartMonth": 0
     },
-    "title": "Ubuntu Laagheidseweg 15A Energie",
+    "title": "PRD Laagheidseweg 15A Energie",
     "variables": [
       {
         "kind": "CustomVariable",
@@ -4030,6 +6024,25 @@
           "multi": false,
           "includeAll": false,
           "label": "Kwh Price (Euro)",
+          "hide": "dontHide",
+          "skipUrlSync": false,
+          "allowCustomValue": true,
+          "valuesFormat": "csv"
+        }
+      },
+      {
+        "kind": "CustomVariable",
+        "spec": {
+          "name": "HDDBase",
+          "query": "",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "label": "HDDBase Celsius",
           "hide": "dontHide",
           "skipUrlSync": false,
           "allowCustomValue": true,
