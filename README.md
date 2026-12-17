@@ -63,7 +63,9 @@ The normalized metrics require positive HDD totals; the percentage reduction als
 After importing the dashboard, select the appropriate Flux data source, update the queries if your bucket is not named `youless`, and set the dashboard variables `GasPrice` (€/m³), `KwhPrice` (€/kWh) and `HDDBase` (°C, e.g. 19.5 for this setup). Set a numeric HDD base explicitly if it is blank after import. Changing these variables recalculates the comparison without changes to the collector.
 
 The result in our case is like below where it must be considered:
+
 -the heat pump is in service as of July 2026, last year heating was on CV by gas.
+
 -last year heating was focussed on mornings and evenings plus weekends. Off during office hours.
 
 <img width="1493" height="694" alt="image" src="https://github.com/user-attachments/assets/46eefaa9-0c2d-41a9-ba54-2252a011ce2d" />
