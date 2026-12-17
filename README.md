@@ -83,6 +83,7 @@ Instead of multiple cron jobs, **HomeAutSchedulerMain.py** uses a single Python 
 | Task | Frequency | Data Source | Measurements |
 |------|-----------|--------------|--------------|
 | Youless Electra | Every minute (:00) | Youless API | system (p1, p2, pwr) |
+| Youless LS120 reboot | Every 2 days at 04:15 | Youless HTTP | Device reboot and meter-read verification |
 | Solar Power State | Every 5 minutes | Youless API | Logs state changes after three consecutive power readings |
 | Shelly EM | Every minute (:00) | Shelly EM Gen3 | shelly (act_power_kw) |
 | Shelly EM reboot | Every 2 days at 04:00 | Shelly EM Gen3 RPC | Device reboot |
@@ -195,7 +196,7 @@ HomeAutomate/
    ```
    This mode still polls configured devices and APIs; InfluxDB-backed calculations
    may read existing data, but the application will not write measurements or
-   perform live-device actions such as rebooting the Shelly.
+   perform live-device actions such as rebooting the Shelly or Youless.
 
 7. **Set up Grafana:**
    - Add InfluxDB 2.x data source
@@ -213,7 +214,7 @@ HomeAutomate/
 | `INFLUX_TOKEN` | Yes | - | InfluxDB API token |
 | `INFLUX_ORG` | No | `ASML` | InfluxDB organization |
 | `INFLUX_BUCKET` | No | `youless` | InfluxDB bucket |
-| `YOULESS_URL` | No | `http://youless/e` | Primary Youless endpoint; use its fixed IP address to avoid local DNS issues |
+| `YOULESS_URL` | No | `http://youless/e` | Primary Youless endpoint (also used for LS120 reboot); use its fixed IP address to avoid local DNS issues |
 | `YOULESS_FALLBACK_URLS` | No | - | Comma-separated fallback Youless endpoint URLs, tried in order |
 | `SHELLY_IP` | No | `192.168.1.217` | Shelly EM Gen3 device IP address |
 | `QINGPING_APP_KEY` | No | - | Qingping API key |
@@ -342,6 +343,14 @@ def safe_request(method, url, max_retries=3, timeout=10, **kwargs):
 - **API**: `http://youless/e`
 - **Data**: p1 (low tariff kWh), p2 (high tariff kWh), pwr (instantaneous power W)
 - **Output**: `system` measurement with electra_low, electra_high, pwr fields
+
+### Youless LS120 Reboot Task
+- **Frequency**: Every 2 days at 04:15 (server local time), 15 minutes after the Shelly maintenance slot. The interval is scheduled from process startup, as for the existing Shelly job.
+- **Configuration**: Uses the host and port from `YOULESS_URL` (defaults to `http://youless/e`). A fixed IP is recommended; the reboot never targets `YOULESS_FALLBACK_URLS`. The current implementation expects an accessible local interface without embedded credentials.
+- **API**: Checks the model at `/d`, then sends one GET request to `/S?rb=` (an undocumented LS120 reboot endpoint). No automatic retry or redirect is allowed for the reboot request.
+- **Verification**: Polls `/e` for electricity data up to five times at five-second intervals. Logs a failure if valid readings do not return, or if reboot delivery is uncertain.
+- **Test mode**: Tagged as a live-device action and independently skipped if test mode is enabled. No InfluxDB writes.
+- **Limitation**: Preventive maintenance only; an already unresponsive device may need a physical power cycle. A successful response and recovered readings do not prove a restart occurred.
 
 ### Shelly EM Task
 - **Frequency**: Every minute at :00
