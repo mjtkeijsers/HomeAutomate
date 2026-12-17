@@ -5,7 +5,7 @@ import logging
 
 import requests
 
-from HomeAutCommon import REQUEST_TIMEOUT_DEFAULT, parse_youless_response, safe_request, safe_task
+from HomeAutCommon import REQUEST_TIMEOUT_DEFAULT, fetch_youless_response, parse_youless_response, safe_task
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -21,7 +21,7 @@ def solar_power_task():
     global _solar_power_active, _consecutive_readings
 
     try:
-        response = safe_request("GET", "http://youless/e", timeout=REQUEST_TIMEOUT_DEFAULT)
+        response = fetch_youless_response(timeout=REQUEST_TIMEOUT_DEFAULT)
     except requests.exceptions.RequestException:
         _consecutive_readings = 0
         return

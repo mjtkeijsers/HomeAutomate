@@ -229,8 +229,9 @@ HomeAutomate/
 | `TUYA_PP_PROTOCOL_VERSION` | No | `3.3` | Tuya local protocol version for the plug |
 | `TUYA_PP_POWER_DP` | No | `19` | Tuya datapoint ID containing active power (in tenths of a watt) |
 
-Youless URLs may be specified with or without the `/e` path. The scheduler tries
-`YOULESS_URL`, then each URL in `YOULESS_FALLBACK_URLS`, and finally
+Youless URLs may be specified with or without the `/e` path. The electricity,
+gas and solar power monitoring tasks try `YOULESS_URL`, then each URL in
+`YOULESS_FALLBACK_URLS`, and finally
 `http://youless/e`. For example:
 
 ```text
