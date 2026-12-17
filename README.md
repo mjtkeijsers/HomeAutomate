@@ -226,7 +226,7 @@ HomeAutomate/
 | `TUYA_PP_DEVICE_LOCALKEY` | No | - | Tuya power plug local key; keep private and store only in `.env` |
 | `TUYA_PP_DEVICE_IP` | No | `192.1.1.1` | Tuya power plug local IP address; replace the placeholder |
 | `TUYA_PP_PROTOCOL_VERSION` | No | `3.3` | Tuya local protocol version for the plug |
-| `TUYA_PP_POWER_DP` | No | `19` | Tuya datapoint ID containing active power in watts |
+| `TUYA_PP_POWER_DP` | No | `19` | Tuya datapoint ID containing active power (in tenths of a watt) |
 
 Youless URLs may be specified with or without the `/e` path. The scheduler tries
 `YOULESS_URL`, then each URL in `YOULESS_FALLBACK_URLS`, and finally
@@ -358,9 +358,10 @@ def safe_request(method, url, max_retries=3, timeout=10, **kwargs):
 - **Frequency**: Every minute at :00
 - **API**: Local Tuya connection using TinyTuya
 - **Configuration**: Set `TUYA_PP_DEVICE_ID` and `TUYA_PP_DEVICE_LOCALKEY` in `.env`; replace the `TUYA_PP_DEVICE_IP` placeholder and confirm the device protocol version and power datapoint for your plug
-- **Data**: Active power datapoint (default DP 19) in watts, converted to kilowatts
+- **Data**: Active power datapoint (default DP 19) in tenths of a watt, converted to kilowatts
+- **Readout**: Request an explicit datapoint refresh using `updatedps()` each minute and use the returned power directly. If no valid reading is returned, retry once after 200 ms, then fall back to `status()`. The fallback may return cached power. If neither method returns a valid reading, skip the InfluxDB write and log a task failure.
 - **Output**: `tuya_power_plug` measurement with `act_power_kw` field
-- **Diagnostics**: Debug logging reports returned datapoints so the configured power DP can be checked; the local key is never logged
+- **Diagnostics**: The power log includes `source=updatedps` or `source=status`; fallback use is logged as a warning because it may return cached power. Debug logging reports returned datapoints so the configured power DP can be checked; the local key is never logged
 
 ### Youless Gas Task
 - **Frequency**: Every 5 minutes (offset by 1 minute)
