@@ -64,7 +64,7 @@ After importing the dashboard, select the appropriate Flux data source, update t
 
 The result in our case is like:
 
-<img width="1493" height="771" alt="image" src="https://github.com/user-attachments/assets/2c8b44e5-a059-4787-8510-ef1a2798654e" />
+<img width="1493" height="694" alt="image" src="https://github.com/user-attachments/assets/46eefaa9-0c2d-41a9-ba54-2252a011ce2d" />
 
 ---
 
