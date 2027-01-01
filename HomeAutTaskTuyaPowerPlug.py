@@ -83,31 +83,15 @@ def tuya_power_plug_task():
         TUYA_PP_DEVICE_LOCALKEY,
         version=TUYA_PP_PROTOCOL_VERSION,
     )
-    # Request a measurement update first: status() alone can return cached power.
-    source = "updatedps"
-    power_watts = None
-    for attempt in range(2):
-        try:
-            update_response = device.updatedps([power_dp])
-        except Exception as exc:
-            # TinyTuya can also raise instead of returning an error dictionary.
-            logger.warning("Tuya power plug updatedps raised %s", type(exc).__name__)
-        else:
-            power_watts = _power_watts(update_response, power_dp, source)
+    # updatedps() only triggers a measurement refresh; status() does the reading.
+    try:
+        device.updatedps(sorted({18, 20, power_dp}), nowait=True)
+        time.sleep(1)
+    except Exception as exc:
+        logger.debug("Tuya power plug refresh request raised %s", type(exc).__name__)
 
-        if power_watts is not None:
-            break
-
-        if attempt == 0:
-            logger.warning("Tuya power plug refresh returned no valid power; retrying once")
-            time.sleep(0.2)
-
-    if power_watts is None:
-        source = "status"
-        logger.warning(
-            "Tuya power plug refresh failed; falling back to status() (power may be cached)"
-        )
-        power_watts = _power_watts(device.status(), power_dp, source)
+    source = "status"
+    power_watts = _power_watts(device.status(), power_dp, source)
 
     if power_watts is None:
         raise RuntimeError("Tuya power plug: no valid power reading; InfluxDB write skipped")
